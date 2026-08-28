@@ -17,15 +17,22 @@ public class LRUController {
     LRUService service;
 
     @PostMapping
-    public ResponseData addCacheData(@RequestBody InsertRequest insertRequest){
+    public ResponseEntity<ResponseData> addCacheData(@RequestBody InsertRequest insertRequest){
 
         if(insertRequest == null){
-            return new ResponseData(false,"Not Data in the request", null);
+            return  ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ResponseData(false,"request is empty",null));
         }
 
         Boolean isInserted = service.insertLRUCacheData(insertRequest);
 
-        return new ResponseData(isInserted,"Data Added", insertRequest.key());
+
+        if(!isInserted){
+            return  ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ResponseData(false,"Not Inserted",null));
+        }
+        return  ResponseEntity.status(HttpStatus.OK)
+                .body(new ResponseData(isInserted,"Data Inserted",insertRequest.key()));
 
     }
 
